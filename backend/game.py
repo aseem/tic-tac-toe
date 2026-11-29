@@ -66,9 +66,25 @@ def minimax(board: Board, ai_player: str, depth: int) -> int:
     Faster wins and slower losses score better.
     """
     # Base cases: the game is over. Score it.
+    if is_draw(board):
+        return 0
+    winner = check_winner(board)
+    if winner is not None:
+        if winner == ai_player:
+            return 11 - depth
+        else:
+            return depth - 11
 
     # Recursive case: score every possible next board, then pick
     # the max on the AI's turn or the min on the opponent's turn.
+    scores = [
+        minimax(apply_move(board, position), ai_player, depth + 1)
+        for position in available_moves(board)
+    ]
+    if current_player(board) == ai_player:
+        return max(scores)
+    else:
+        return min(scores)
 
 
 def best_move(board: Board) -> int:

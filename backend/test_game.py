@@ -4,6 +4,7 @@ from game import (
     InvalidMoveError,
     apply_move,
     available_moves,
+    best_move,
     check_winner,
     current_player,
     is_draw,
@@ -155,3 +156,30 @@ def test_available_moves_mixed():
             None, None, None]
     # fmt: on
     assert available_moves(board) == [1, 4, 6, 7, 8]
+
+
+def test_best_move_x():
+    # fmt: off
+    board = ["X", "X", None,
+            "O", "O", None,
+            None, None, None]
+    # fmt: on
+    assert best_move(board) == 2
+
+
+def test_best_move_o():
+    # fmt: off
+    board = ["X", "X", None,
+            "O", "O", None,
+            None, None, "X"]
+    # fmt: on
+    assert best_move(board) == 5
+
+
+def test_block_loss():
+    # fmt: off
+    board = ["O", "X", None,
+            None, "X", None,
+            None, None, None]
+    # fmt: on
+    assert best_move(board) == 7
