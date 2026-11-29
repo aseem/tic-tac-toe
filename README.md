@@ -10,15 +10,20 @@ A full-stack tic-tac-toe game: a **React** frontend that talks to a **FastAPI** 
 
 ```
 backend/     FastAPI app (Python, managed with uv)
-  game.py      Game rules as pure functions: no web or database code
-  main.py      HTTP API: routes, request/response models, CORS
-  db.py        Database models and session setup (SQLModel)
-  test_*.py    pytest tests for the rules and the API
+  game.py        Game rules as pure functions: no web or database code
+  main.py        HTTP API: routes, request/response models, CORS
+  db.py          Database models and session setup (SQLModel)
+  test_*.py      pytest tests for the rules and the API
+  migrations/    Alembic database migrations
+    versions/      One script per schema change, applied in order
+    env.py         Connects Alembic to the models and DATABASE_URL
+  alembic.ini    Alembic settings
+  MIGRATIONS.md  How to change the database schema safely
 frontend/    React app (Vite)
   src/         Components and styles (design tokens live in index.css)
 .githooks/   Git hooks, version-controlled (see Setup)
 check.sh     Lint, format, and test both apps
-dev.sh       Run both dev servers at once
+dev.sh       Apply database migrations, then run both dev servers
 ```
 
 ## Prerequisites
@@ -38,6 +43,9 @@ git config core.hooksPath .githooks
 # Install dependencies
 (cd backend && uv sync)
 (cd frontend && npm install)
+
+# Create the local database (applies all migrations)
+(cd backend && uv run alembic upgrade head)
 ```
 
 ## Running locally
@@ -46,7 +54,7 @@ git config core.hooksPath .githooks
 ./dev.sh
 ```
 
-This starts both servers. Press Ctrl+C to stop them both.
+This applies any database migrations and then starts both servers. Press Ctrl+C to stop the servers.
 
 | | URL |
 |---|---|
@@ -54,7 +62,7 @@ This starts both servers. Press Ctrl+C to stop them both.
 | Backend | http://localhost:8000 |
 | API docs | http://localhost:8000/docs |
 
-Locally, the backend stores games in a SQLite file, `backend/games.db`, which is created automatically and ignored by git.
+Locally, the backend stores games in a SQLite file, `backend/games.db`, which is created when the database migration is run.
 
 ## Checks and tests
 
@@ -69,6 +77,10 @@ Locally, the backend stores games in a SQLite file, `backend/games.db`, which is
 The **pre-commit hook** runs `./check.sh --check` before every commit and blocks the commit if anything fails. To fix the problems, run `./check.sh`, review the changes with `git diff`, `git add` them, and commit again.
 
 **CI** (GitHub Actions, in `.github/workflows/ci.yml`) runs the same checks, plus a production frontend build, on every push to `main` and on every pull request.
+
+## Database migrations
+
+The database schema is managed with Alembic. Before changing a model in `db.py`, read [backend/MIGRATIONS.md](backend/MIGRATIONS.md) for the step-by-step routine, the commands, and the common traps.
 
 ## Configuration
 

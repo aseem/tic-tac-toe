@@ -25,10 +25,7 @@ engine = create_engine(DATABASE_URL, connect_args=connect_args, pool_pre_ping=Tr
 class Game(SQLModel, table=True):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
     board: list[str | None] = Field(sa_column=Column(JSON, nullable=False))
-
-
-def create_tables() -> None:
-    SQLModel.metadata.create_all(engine)
+    mode: str = "human"
 
 
 def get_session():
