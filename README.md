@@ -98,8 +98,8 @@ Both apps deploy to [Render](https://render.com) from this repo and redeploy aut
 
 | Service | Type | Root directory | Build command | Start command / publish directory |
 |---|---|---|---|---|
-| Backend | Web Service (Python) | `backend` | `uv sync --frozen` | `uv run fastapi run main.py --port $PORT` |
+| Backend | Web Service (Python) | `backend` | `uv sync --frozen` | `uv run alembic upgrade head && uv run fastapi run main.py --port $PORT` |
 | Frontend | Static Site | `frontend` | `npm ci && npm run build` | `dist` |
 | Database | Postgres | n/a | n/a | Backend uses its **Internal** Database URL |
 
-> ⚠️ The free Render Postgres database **expires 30 days after creation**. When it does, create a new one (or move to a paid or different provider) and update `DATABASE_URL` on the backend. No code changes are needed.
+> ⚠️ The free Render Postgres database **expires 30 days after creation**. When it does, create a new one (or move to a paid or different provider) and update `DATABASE_URL` on the backend. No code changes are needed: the start command runs the migrations, which build the schema on the new, empty database during the next deploy.
